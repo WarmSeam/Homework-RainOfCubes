@@ -151,7 +151,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 332d315d424b0f544a4676d6973dde1b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _dropPrefab: {fileID: -3246803702126315570, guid: c0647f0419cc79d42b405ab68faf82d2, type: 3}
+  _cubePrefab: {fileID: -3246803702126315570, guid: c0647f0419cc79d42b405ab68faf82d2, type: 3}
   _maxSize: 10
   _spawnAreaWidth: 5
   _rainInterval: 0.5
