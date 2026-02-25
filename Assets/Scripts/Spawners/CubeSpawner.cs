@@ -1,33 +1,20 @@
 using System.Collections;
 using UnityEngine;
-using UnityEngine.Pool;
+using Random = UnityEngine.Random;
 
-public class CubeSpawner : MonoBehaviour
+public class CubeSpawner : BaseSpawner<Cube>
 {
-    [SerializeField] private Cube _cubePrefab;
-    [SerializeField] private int _maxSize = 20;
     [SerializeField] private float _spawnAreaWidth = 5f;
     [SerializeField] private float _rainInterval = 0.5f;
-
-    private IObjectPool<Cube> _pool;
-    private int _startSize;
+    [SerializeField] private BombSpawner _bombSpawner;
+    
     private WaitForSeconds _waitInterval;
     private bool _isRaining = false;
 
-    private void Awake()
+    protected override void Awake()
     {
+        base.Awake();
         _waitInterval = new WaitForSeconds(_rainInterval);
-        _startSize = _maxSize / 2;
-
-        _pool = new ObjectPool<Cube>
-            (CreateCube,
-            OnTakeFromPool,
-            OnReturnedToPool,
-            OnDestroyDrop,
-            collectionCheck: true,
-            defaultCapacity: _startSize,
-            maxSize: _maxSize
-            );
     }
 
     private void Start()
@@ -44,27 +31,13 @@ public class CubeSpawner : MonoBehaviour
         }
     }
 
-    private Cube CreateCube()
+    protected override void OnReturnedToPool(Cube item)
     {
-        Cube cube = Instantiate(_cubePrefab, transform);
-        cube.ReturnToPoolRequested += _pool.Release;
-        return cube;
-    }
-    private void OnTakeFromPool(Cube cube)
-    {
-        cube.gameObject.SetActive(true);
-        cube.ResetData();
-    }
+        base.OnReturnedToPool(item);
 
-    private void OnReturnedToPool(Cube cube)
-    {
-        cube.gameObject.SetActive(false);
-    }
+        if(_bombSpawner != null)
+        _bombSpawner.Spawn(item.transform.position);
 
-    private void OnDestroyDrop(Cube cube)
-    {
-        cube.ReturnToPoolRequested -= _pool.Release;
-        Destroy(cube.gameObject);
     }
 
     private IEnumerator Spawn(Vector3 spawnPosition)

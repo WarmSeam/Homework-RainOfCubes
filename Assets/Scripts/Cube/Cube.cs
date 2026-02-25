@@ -4,11 +4,9 @@ using UnityEngine;
 
 [RequireComponent(typeof(Rigidbody))]
 
-public class Cube : MonoBehaviour
+public class Cube : MonoBehaviour, IPoolable
 {
-    [SerializeField] private Vector2Int _lifetime = new Vector2Int(2, 6);
-
-    public event Action<Cube> ReturnToPoolRequested;
+    [SerializeField] private Vector2Int _lifetime = new(2, 6);
 
     private Rigidbody _rigidbody;
     private Renderer _renderer;
@@ -17,6 +15,8 @@ public class Cube : MonoBehaviour
     private bool _isCollided = false;
 
     private Color _startColor;
+
+    public event Action<IPoolable> ReturnToPoolRequested;
 
     private void Awake()
     {
