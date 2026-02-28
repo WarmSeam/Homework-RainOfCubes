@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.Pool;
 
+[RequireComponent(typeof(SpawnerValuesKeeper))]
 public abstract class BaseSpawner<T> : MonoBehaviour
     where T : MonoBehaviour, IPoolable
 {
@@ -10,8 +11,12 @@ public abstract class BaseSpawner<T> : MonoBehaviour
     protected IObjectPool<T> _pool;
     protected int _startSize;
 
+    protected SpawnerValuesKeeper _valuesKeeper;
+
     protected virtual void Awake()
     {
+        _valuesKeeper = GetComponent<SpawnerValuesKeeper>();
+
         _startSize = _maxSize / 2;
 
         _pool = new ObjectPool<T>
@@ -28,6 +33,9 @@ public abstract class BaseSpawner<T> : MonoBehaviour
     {
         T item = Instantiate(_prefab, transform);
         item.ReturnToPoolRequested += OnReturnRequested;
+
+        _valuesKeeper.ChangeCreatedCount();
+
         return item;
     }
 
@@ -35,11 +43,14 @@ public abstract class BaseSpawner<T> : MonoBehaviour
     {
         item.gameObject.SetActive(true);
         item.ResetData();
+
+        _valuesKeeper.OnTakenFromPool();
     }
 
     protected virtual void OnReturnedToPool(T item)
     {
         item.gameObject.SetActive(false);
+        _valuesKeeper.OnReturnedToPool();
     }
 
     protected virtual void OnDestroyItem(T item)
