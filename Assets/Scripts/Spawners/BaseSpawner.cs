@@ -5,36 +5,36 @@ using UnityEngine.Pool;
 public abstract class BaseSpawner<T> : MonoBehaviour
     where T : MonoBehaviour, IPoolable
 {
-    [SerializeField] protected T _prefab;
-    [SerializeField] protected int _maxSize = 20;
+    [SerializeField] protected T Prefab;
+    [SerializeField] protected int MaxSize = 20;
 
-    protected IObjectPool<T> _pool;
-    protected int _startSize;
+    protected IObjectPool<T> Pool;
+    protected int StartSize;
 
-    protected SpawnerValuesKeeper _valuesKeeper;
+    protected SpawnerValuesKeeper ValuesKeeper;
 
     protected virtual void Awake()
     {
-        _valuesKeeper = GetComponent<SpawnerValuesKeeper>();
+        ValuesKeeper = GetComponent<SpawnerValuesKeeper>();
 
-        _startSize = _maxSize / 2;
+        StartSize = MaxSize / 2;
 
-        _pool = new ObjectPool<T>
+        Pool = new ObjectPool<T>
             (CreateItem,
             OnTakeFromPool,
             OnReturnedToPool,
             OnDestroyItem,
             collectionCheck: true,
-            defaultCapacity: _startSize,
-            maxSize: _maxSize);
+            defaultCapacity: StartSize,
+            maxSize: MaxSize);
     }
 
     protected virtual T CreateItem()
     {
-        T item = Instantiate(_prefab, transform);
+        T item = Instantiate(Prefab, transform);
         item.ReturnToPoolRequested += OnReturnRequested;
 
-        _valuesKeeper.ChangeCreatedCount();
+        ValuesKeeper.ChangeCreatedCount();
 
         return item;
     }
@@ -44,13 +44,13 @@ public abstract class BaseSpawner<T> : MonoBehaviour
         item.gameObject.SetActive(true);
         item.ResetData();
 
-        _valuesKeeper.OnTakenFromPool();
+        ValuesKeeper.OnTakenFromPool();
     }
 
     protected virtual void OnReturnedToPool(T item)
     {
         item.gameObject.SetActive(false);
-        _valuesKeeper.OnReturnedToPool();
+        ValuesKeeper.OnReturnedToPool();
     }
 
     protected virtual void OnDestroyItem(T item)
@@ -61,6 +61,6 @@ public abstract class BaseSpawner<T> : MonoBehaviour
 
     private void OnReturnRequested(IPoolable poolable)
     {
-        _pool.Release((T)poolable);
+        Pool.Release((T)poolable);
     }
 }

@@ -44,7 +44,7 @@ public class CubeSpawner : BaseSpawner<Cube>
     {
         while (_isRaining)
         {
-            Cube cube = _pool.Get();
+            Cube cube = Pool.Get();
 
             float randomOffsetX = Random.Range(-_spawnAreaWidth, _spawnAreaWidth);
             float randomOffsetZ = Random.Range(-_spawnAreaWidth, _spawnAreaWidth);

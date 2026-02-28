@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using UnityEngine;
+using Random = UnityEngine.Random;
 
 [RequireComponent(typeof(Rigidbody))]
 
@@ -41,7 +42,7 @@ public class Cube : MonoBehaviour, IPoolable
 
     private IEnumerator Disappear()
     {
-        int randomLifetime = UnityEngine.Random.Range(_lifetime.x, _lifetime.y + 1);
+        int randomLifetime = Random.Range(_lifetime.x, _lifetime.y + 1);
         _wait = new WaitForSeconds(randomLifetime);
 
         yield return _wait;
@@ -61,6 +62,6 @@ public class Cube : MonoBehaviour, IPoolable
 
     private void ChangeColor()
     {
-        _renderer.material.color = UnityEngine.Random.ColorHSV();
+        _renderer.material.color = Random.ColorHSV();
     }
 }
